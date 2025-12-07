@@ -23,6 +23,7 @@ from google.protobuf import any_pb2
 from google.protobuf import descriptor_pb2
 from google.protobuf import descriptor_pool
 from google.protobuf import message_factory
+from google.protobuf import timestamp_pb2  # ensure Timestamp is registered in default pool
 from google.protobuf.timestamp_pb2 import Timestamp
 
 # Tkinter is only imported when GUI is used to allow headless operation without DISPLAY
@@ -51,17 +52,19 @@ class Rip2Decoder:
     """
 
     def __init__(self) -> None:
-        self._pool = descriptor_pool.DescriptorPool()
-        self._factory = message_factory.MessageFactory(self._pool)
+        # Use the default pool so well-known types (Any, Timestamp) are available
+        self._pool = descriptor_pool.Default()
+        # Newer protobuf versions recommend using GetMessageClass(descriptor)
+        self._factory = None
         self._register_proto()
 
-        self.PacketMessage = self._factory.GetPrototype(
+        self.PacketMessage = message_factory.GetMessageClass(
             self._pool.FindMessageTypeByName("waterlinked.sonar.protocol.Packet")
         )
-        self.RangeImageMessage = self._factory.GetPrototype(
+        self.RangeImageMessage = message_factory.GetMessageClass(
             self._pool.FindMessageTypeByName("waterlinked.sonar.protocol.RangeImage")
         )
-        self.HeaderMessage = self._factory.GetPrototype(
+        self.HeaderMessage = message_factory.GetMessageClass(
             self._pool.FindMessageTypeByName("waterlinked.sonar.protocol.Header")
         )
 
